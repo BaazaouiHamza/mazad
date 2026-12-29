@@ -15,7 +15,7 @@ func TestEvaluate(t *testing.T) {
 		wantLeadingBidID int64
 	}{
 		{
-			name: "one bid one leader",
+			name: "single bidder pays the start price",
 			bids: []Bid{
 				{
 					ID:      1,
@@ -55,7 +55,7 @@ func TestEvaluate(t *testing.T) {
 			wantLeadingBidID: 2,
 		},
 		{
-			name: "leader doesn't bid against himself",
+			name: "leader doesn't bid against themselves",
 			bids: []Bid{
 				{
 					ID:      1,
@@ -126,6 +126,66 @@ func TestEvaluate(t *testing.T) {
 			wantOk:           true,
 			wantLeadingBidID: 2,
 		},
+		{
+			name: "price is capped at the leader's maximum",
+			bids: []Bid{
+				{
+					ID:      1,
+					Bidder:  10,
+					Maximum: 250_000,
+					Number:  1,
+				},
+				{
+					ID:      2,
+					Bidder:  20,
+					Maximum: 252_000,
+					Number:  2,
+				},
+			},
+			wantPrice:        252_000,
+			wantOk:           true,
+			wantLeadingBidID: 2,
+		},
+		{
+			name: "tie, earlier bid last in the list",
+			bids: []Bid{
+				{
+					ID:      2,
+					Bidder:  20,
+					Maximum: 250_000,
+					Number:  2,
+				},
+				{
+					ID:      1,
+					Bidder:  10,
+					Maximum: 250_000,
+					Number:  1,
+				},
+			},
+			wantPrice:        250_000,
+			wantOk:           true,
+			wantLeadingBidID: 1,
+		},
+		{
+			name: "tie, earlier bid first in the list",
+			bids: []Bid{
+				{
+					ID:      1,
+					Bidder:  10,
+					Maximum: 250_000,
+					Number:  1,
+				},
+				{
+					ID:      2,
+					Bidder:  20,
+					Maximum: 250_000,
+					Number:  2,
+				},
+			},
+			wantPrice:        250_000,
+			wantOk:           true,
+			wantLeadingBidID: 1,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -151,42 +211,42 @@ func TestNextPrice(t *testing.T) {
 		wantPrice money.Millimes
 	}{
 		{
-			name:      "0 – under 50 DT lower",
+			name:      "0 - under 50 DT lower",
 			price:     0,
 			wantPrice: 1_000,
 		},
 		{
-			name:      "0 – under 50 DT upper",
+			name:      "0 - under 50 DT upper",
 			price:     49_999,
 			wantPrice: 50_999,
 		},
 		{
-			name:      "50 – under 500 DT lower",
+			name:      "50 - under 500 DT lower",
 			price:     50_000,
 			wantPrice: 55_000,
 		},
 		{
-			name:      "50 – under 500 DT upper",
+			name:      "50 - under 500 DT upper",
 			price:     499_999,
 			wantPrice: 504_999,
 		},
 		{
-			name:      "500 – under 1,000 DT lower",
+			name:      "500 - under 1,000 DT lower",
 			price:     500_000,
 			wantPrice: 510_000,
 		},
 		{
-			name:      "500 – under 1,000 DT upper",
+			name:      "500 - under 1,000 DT upper",
 			price:     999_999,
 			wantPrice: 1_009_999,
 		},
 		{
-			name:      "1,000 – under 5,000 DT lower",
+			name:      "1,000 - under 5,000 DT lower",
 			price:     1_000_000,
 			wantPrice: 1_025_000,
 		},
 		{
-			name:      "1,000 – under 5,000 DT upper",
+			name:      "1,000 - under 5,000 DT upper",
 			price:     4_999_999,
 			wantPrice: 5_024_999,
 		},

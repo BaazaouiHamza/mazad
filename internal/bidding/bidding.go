@@ -21,7 +21,10 @@ func Evaluate(startPrice, reservePrice money.Millimes,
 	for i := 1; i < len(bids); i++ {
 		if bids[i].Maximum > leadingBid.Maximum {
 			leadingBid = bids[i]
+		} else if bids[i].Maximum == leadingBid.Maximum && bids[i].Number < leadingBid.Number {
+			leadingBid = bids[i]
 		}
+
 	}
 	var bestMaximum money.Millimes
 	for _, bid := range bids {
@@ -32,7 +35,11 @@ func Evaluate(startPrice, reservePrice money.Millimes,
 	if bestMaximum == 0 {
 		return leadingBid, visiblePrice, true
 	}
-	visiblePrice = NextPrice(bestMaximum)
+
+	nextPrice := NextPrice(bestMaximum)
+	// cap at the leader's maximum
+	visiblePrice = min(nextPrice, leadingBid.Maximum)
+
 	return leadingBid, visiblePrice, true
 }
 
