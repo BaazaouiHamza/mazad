@@ -13,16 +13,12 @@ func TestEvaluate(t *testing.T) {
 		wantPrice        money.Millimes
 		wantOk           bool
 		wantLeadingBidID int64
+		reservePrice     money.Millimes
 	}{
 		{
 			name: "single bidder pays the start price",
 			bids: []Bid{
-				{
-					ID:      1,
-					Bidder:  10,
-					Maximum: 120_000,
-					Number:  1,
-				},
+				{ID: 1, Bidder: 10, Maximum: 120_000, Number: 1},
 			},
 			wantPrice:        100_000,
 			wantOk:           true,
@@ -37,18 +33,8 @@ func TestEvaluate(t *testing.T) {
 		{
 			name: "second bidder leads",
 			bids: []Bid{
-				{
-					ID:      1,
-					Bidder:  10,
-					Maximum: 100_000,
-					Number:  1,
-				},
-				{
-					ID:      2,
-					Bidder:  20,
-					Maximum: 150_000,
-					Number:  2,
-				},
+				{ID: 1, Bidder: 10, Maximum: 100_000, Number: 1},
+				{ID: 2, Bidder: 20, Maximum: 150_000, Number: 2},
 			},
 			wantPrice:        105_000,
 			wantOk:           true,
@@ -57,24 +43,9 @@ func TestEvaluate(t *testing.T) {
 		{
 			name: "leader doesn't bid against themselves",
 			bids: []Bid{
-				{
-					ID:      1,
-					Bidder:  10,
-					Maximum: 100_000,
-					Number:  1,
-				},
-				{
-					ID:      2,
-					Bidder:  20,
-					Maximum: 150_000,
-					Number:  2,
-				},
-				{
-					ID:      3,
-					Bidder:  20,
-					Maximum: 180_000,
-					Number:  3,
-				},
+				{ID: 1, Bidder: 10, Maximum: 100_000, Number: 1},
+				{ID: 2, Bidder: 20, Maximum: 150_000, Number: 2},
+				{ID: 3, Bidder: 20, Maximum: 180_000, Number: 3},
 			},
 			wantPrice:        105_000,
 			wantOk:           true,
@@ -83,24 +54,9 @@ func TestEvaluate(t *testing.T) {
 		{
 			name: "third bidder leads",
 			bids: []Bid{
-				{
-					ID:      1,
-					Bidder:  10,
-					Maximum: 100_000,
-					Number:  1,
-				},
-				{
-					ID:      2,
-					Bidder:  20,
-					Maximum: 150_000,
-					Number:  2,
-				},
-				{
-					ID:      3,
-					Bidder:  30,
-					Maximum: 200_000,
-					Number:  3,
-				},
+				{ID: 1, Bidder: 10, Maximum: 100_000, Number: 1},
+				{ID: 2, Bidder: 20, Maximum: 150_000, Number: 2},
+				{ID: 3, Bidder: 30, Maximum: 200_000, Number: 3},
 			},
 			wantPrice:        155_000,
 			wantOk:           true,
@@ -109,18 +65,8 @@ func TestEvaluate(t *testing.T) {
 		{
 			name: "only bidder raises their maximum",
 			bids: []Bid{
-				{
-					ID:      1,
-					Bidder:  20,
-					Maximum: 150_000,
-					Number:  1,
-				},
-				{
-					ID:      2,
-					Bidder:  20,
-					Maximum: 180_000,
-					Number:  2,
-				},
+				{ID: 1, Bidder: 20, Maximum: 150_000, Number: 1},
+				{ID: 2, Bidder: 20, Maximum: 180_000, Number: 2},
 			},
 			wantPrice:        100_000,
 			wantOk:           true,
@@ -129,18 +75,8 @@ func TestEvaluate(t *testing.T) {
 		{
 			name: "price is capped at the leader's maximum",
 			bids: []Bid{
-				{
-					ID:      1,
-					Bidder:  10,
-					Maximum: 250_000,
-					Number:  1,
-				},
-				{
-					ID:      2,
-					Bidder:  20,
-					Maximum: 252_000,
-					Number:  2,
-				},
+				{ID: 1, Bidder: 10, Maximum: 250_000, Number: 1},
+				{ID: 2, Bidder: 20, Maximum: 252_000, Number: 2},
 			},
 			wantPrice:        252_000,
 			wantOk:           true,
@@ -149,18 +85,8 @@ func TestEvaluate(t *testing.T) {
 		{
 			name: "tie, earlier bid last in the list",
 			bids: []Bid{
-				{
-					ID:      2,
-					Bidder:  20,
-					Maximum: 250_000,
-					Number:  2,
-				},
-				{
-					ID:      1,
-					Bidder:  10,
-					Maximum: 250_000,
-					Number:  1,
-				},
+				{ID: 2, Bidder: 20, Maximum: 250_000, Number: 2},
+				{ID: 1, Bidder: 10, Maximum: 250_000, Number: 1},
 			},
 			wantPrice:        250_000,
 			wantOk:           true,
@@ -169,27 +95,81 @@ func TestEvaluate(t *testing.T) {
 		{
 			name: "tie, earlier bid first in the list",
 			bids: []Bid{
-				{
-					ID:      1,
-					Bidder:  10,
-					Maximum: 250_000,
-					Number:  1,
-				},
-				{
-					ID:      2,
-					Bidder:  20,
-					Maximum: 250_000,
-					Number:  2,
-				},
+				{ID: 1, Bidder: 10, Maximum: 250_000, Number: 1},
+				{ID: 2, Bidder: 20, Maximum: 250_000, Number: 2},
 			},
 			wantPrice:        250_000,
 			wantOk:           true,
 			wantLeadingBidID: 1,
 		},
+		{
+			name: "reserve not reached",
+			bids: []Bid{
+				{ID: 1, Bidder: 10, Maximum: 150_000, Number: 1},
+			},
+			wantPrice:        100_000,
+			wantOk:           true,
+			wantLeadingBidID: 1,
+			reservePrice:     200_000,
+		},
+		{
+			name: "reserve reached",
+			bids: []Bid{
+				{ID: 1, Bidder: 10, Maximum: 150_000, Number: 1},
+				{ID: 2, Bidder: 20, Maximum: 250_000, Number: 2},
+			},
+			wantPrice:        200_000,
+			wantOk:           true,
+			wantLeadingBidID: 2,
+			reservePrice:     200_000,
+		},
+		{
+			name: "price already above the reserve",
+			bids: []Bid{
+				{ID: 1, Bidder: 10, Maximum: 150_000, Number: 1},
+				{ID: 2, Bidder: 20, Maximum: 250_000, Number: 2},
+				{ID: 3, Bidder: 30, Maximum: 230_000, Number: 3},
+			},
+			wantPrice:        235_000,
+			wantOk:           true,
+			wantLeadingBidID: 2,
+			reservePrice:     200_000,
+		},
+		{
+			name: "single bidder reaches the reserve",
+			bids: []Bid{
+				{ID: 1, Bidder: 10, Maximum: 250_000, Number: 1},
+			},
+			wantPrice:        200_000,
+			wantOk:           true,
+			wantLeadingBidID: 1,
+			reservePrice:     200_000,
+		},
+		{
+			name: "maximum equals the reserve",
+			bids: []Bid{
+				{ID: 1, Bidder: 10, Maximum: 200_000, Number: 1},
+			},
+			wantPrice:        200_000,
+			wantOk:           true,
+			wantLeadingBidID: 1,
+			reservePrice:     200_000,
+		},
+		{
+			name: "two bidders, reserve not reached",
+			bids: []Bid{
+				{ID: 1, Bidder: 10, Maximum: 150_000, Number: 1},
+				{ID: 2, Bidder: 20, Maximum: 180_000, Number: 2},
+			},
+			wantPrice:        155_000,
+			wantOk:           true,
+			wantLeadingBidID: 2,
+			reservePrice:     200_000,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			winningBid, visiblePrice, ok := Evaluate(100_000, 0, tt.bids)
+			winningBid, visiblePrice, ok := Evaluate(100_000, tt.reservePrice, tt.bids)
 			if visiblePrice != tt.wantPrice {
 				t.Errorf("visible price should be %d but got %d", tt.wantPrice, visiblePrice)
 			}

@@ -18,6 +18,7 @@ func Evaluate(startPrice, reservePrice money.Millimes,
 		return
 	}
 	leadingBid = bids[0]
+	ok = true
 	for i := 1; i < len(bids); i++ {
 		if bids[i].Maximum > leadingBid.Maximum {
 			leadingBid = bids[i]
@@ -32,15 +33,18 @@ func Evaluate(startPrice, reservePrice money.Millimes,
 			bestMaximum = bid.Maximum
 		}
 	}
-	if bestMaximum == 0 {
-		return leadingBid, visiblePrice, true
+
+	// one step above the best other bidder, capped at the leader's maximum.
+	if bestMaximum > 0 {
+		visiblePrice = min(NextPrice(bestMaximum), leadingBid.Maximum)
 	}
 
-	nextPrice := NextPrice(bestMaximum)
-	// cap at the leader's maximum
-	visiblePrice = min(nextPrice, leadingBid.Maximum)
+	// once the leader's maximum reaches the reserve, the price is at least the reserve.
+	if leadingBid.Maximum >= reservePrice && visiblePrice < reservePrice {
+		visiblePrice = reservePrice
+	}
 
-	return leadingBid, visiblePrice, true
+	return
 }
 
 func NextPrice(price money.Millimes) money.Millimes {
