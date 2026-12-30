@@ -1,6 +1,8 @@
 package bidding
 
 import (
+	"errors"
+
 	"github.com/BaazaouiHamza/mazad/internal/money"
 )
 
@@ -61,4 +63,27 @@ func NextPrice(price money.Millimes) money.Millimes {
 		return price + 50_000
 	}
 
+}
+
+var (
+	ErrBelowMinimum       = errors.New("amount is below the minimum bid")
+	ErrNotAboveOwnMaximum = errors.New("amount isn't higher than your current maximum")
+)
+
+func CheckAmount(bidder int64, amount, visiblePrice money.Millimes, leadingBid Bid, hasLeader bool) error {
+	switch {
+	case !hasLeader:
+		if amount < visiblePrice {
+			return ErrBelowMinimum
+		}
+	case leadingBid.Bidder == bidder:
+		if amount <= leadingBid.Maximum {
+			return ErrNotAboveOwnMaximum
+		}
+	default: // someone else leads
+		if amount < NextPrice(visiblePrice) {
+			return ErrBelowMinimum
+		}
+	}
+	return nil
 }

@@ -1,6 +1,7 @@
 package bidding
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/BaazaouiHamza/mazad/internal/money"
@@ -242,6 +243,100 @@ func TestNextPrice(t *testing.T) {
 			gotPrice := NextPrice(tt.price)
 			if gotPrice != tt.wantPrice {
 				t.Errorf("prices are wrong expected %d got %d", tt.wantPrice, gotPrice)
+			}
+		})
+	}
+}
+
+func TestCheckAmount(t *testing.T) {
+	tests := []struct {
+		name         string
+		visiblePrice money.Millimes
+		amount       money.Millimes
+		leadingBid   Bid
+		hasLeader    bool
+		bidder       int64
+		wantErr      error
+	}{
+		{
+			name:         "nobody leads but amount below minimum",
+			visiblePrice: 100_000,
+			amount:       99_999,
+			leadingBid:   Bid{},
+			hasLeader:    false,
+			bidder:       1,
+			wantErr:      ErrBelowMinimum,
+		},
+		{
+			name:         "nobody leads but amount is at least the price",
+			visiblePrice: 100_000,
+			amount:       100_000,
+			leadingBid:   Bid{},
+			hasLeader:    false,
+			bidder:       1,
+			wantErr:      nil,
+		},
+		{
+			name:         "amount is below the next step price",
+			visiblePrice: 155_000,
+			amount:       158_000,
+			leadingBid:   Bid{ID: 1, Bidder: 2, Maximum: 200_000, Number: 1},
+			hasLeader:    true,
+			bidder:       1,
+			wantErr:      ErrBelowMinimum,
+		},
+		{
+			name:         "amount is at least the next step price",
+			visiblePrice: 155_000,
+			amount:       160_000,
+			leadingBid:   Bid{ID: 1, Bidder: 2, Maximum: 200_000, Number: 1},
+			hasLeader:    true,
+			bidder:       1,
+			wantErr:      nil,
+		},
+		{
+			name:         "leader bids but amount is not above own maximum",
+			visiblePrice: 155_000,
+			amount:       200_000,
+			leadingBid:   Bid{ID: 1, Bidder: 1, Maximum: 200_000, Number: 1},
+			hasLeader:    true,
+			bidder:       1,
+			wantErr:      ErrNotAboveOwnMaximum,
+		},
+		{
+			name:         "leader bids but amount is above own maximum",
+			visiblePrice: 155_000,
+			amount:       201_000,
+			leadingBid:   Bid{ID: 1, Bidder: 1, Maximum: 200_000, Number: 1},
+			hasLeader:    true,
+			bidder:       1,
+			wantErr:      nil,
+		},
+		{
+			name:         "leader offers less than the visible price",
+			visiblePrice: 155_000,
+			amount:       150_000,
+			leadingBid:   Bid{ID: 1, Bidder: 1, Maximum: 200_000, Number: 1},
+			hasLeader:    true,
+			bidder:       1,
+			wantErr:      ErrNotAboveOwnMaximum,
+		},
+		{
+			name:         "leader raises by less than one step",
+			visiblePrice: 250_000,
+			amount:       252_000,
+			leadingBid:   Bid{ID: 1, Bidder: 1, Maximum: 250_000, Number: 1},
+			hasLeader:    true,
+			bidder:       1,
+			wantErr:      nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := CheckAmount(tt.bidder, tt.amount, tt.visiblePrice, tt.leadingBid, tt.hasLeader)
+			if !errors.Is(err, tt.wantErr) {
+				t.Errorf("expected %v got %v", tt.wantErr, err)
 			}
 		})
 	}
