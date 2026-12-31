@@ -2,6 +2,7 @@ package bidding
 
 import (
 	"errors"
+	"time"
 
 	"github.com/BaazaouiHamza/mazad/internal/money"
 )
@@ -86,4 +87,19 @@ func CheckAmount(bidder int64, amount, visiblePrice money.Millimes, leadingBid B
 		}
 	}
 	return nil
+}
+
+// softCloseWindow is how long before the end a bid extends the auction,
+// and how much time remains after that bid.
+const softCloseWindow = 2 * time.Minute
+
+// EndTimeAfterBid returns the auction's end time after a bid.
+// The bid must already be accepted: for a bid processed after endTime,
+// this would reopen the auction.
+func EndTimeAfterBid(endTime, bidProcessedAt time.Time, priceOrLeaderChanged bool) time.Time {
+	if priceOrLeaderChanged && endTime.Sub(bidProcessedAt) <= softCloseWindow {
+		return bidProcessedAt.Add(softCloseWindow)
+	}
+
+	return endTime
 }

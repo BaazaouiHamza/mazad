@@ -145,7 +145,7 @@ Mazad MUST answer "accepted" only once the bid can no longer be lost (INV-4).
 ### 4.5 Anti-sniping
 
 **FR-8: Soft close (v1).** If an accepted bid changes the visible price or the leader, and Mazad processes it in the last 2 minutes before the auction's current end time, Mazad MUST move the end time so that 2 minutes remain after that bid.
-- **Trigger:** only a bid that changes the price or the leader. A leader raising their own maximum (A-13) or a rejected bid never extends the auction, so every extension follows a change other bidders can see.
+- **Trigger:** only a bid that changes the price or the leader. A rejected bid never extends the auction. A leader raising their own maximum (A-13) doesn't either, unless the raise reaches the reserve and moves the visible price (A-14). So every extension follows a change other bidders can see.
 - **"In the last 2 minutes"** is decided by processing order (FR-1, FR-2), never by the client's clock. The extension is part of that bid's entry in the order.
 - **No cap** on extensions. Each extension needs a real price increase of at least one increment (A-1), which is binding (A-8), so bidding wars end on their own. Consequence: the final end time can't be known in advance.
 

@@ -3,6 +3,7 @@ package bidding
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/BaazaouiHamza/mazad/internal/money"
 )
@@ -337,6 +338,53 @@ func TestCheckAmount(t *testing.T) {
 			err := CheckAmount(tt.bidder, tt.amount, tt.visiblePrice, tt.leadingBid, tt.hasLeader)
 			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("expected %v got %v", tt.wantErr, err)
+			}
+		})
+	}
+}
+
+func TestEndTimeAfterBid(t *testing.T) {
+	tests := []struct {
+		name                 string
+		endTime              time.Time
+		bidProcessedAt       time.Time
+		priceOrLeaderChanged bool
+		wantTime             time.Time
+	}{
+		{
+			name:                 "change before the last 2 minutes doesn't extend",
+			endTime:              time.Date(2026, time.January, 1, 20, 0, 0, 0, time.UTC),
+			bidProcessedAt:       time.Date(2026, time.January, 1, 19, 57, 30, 0, time.UTC),
+			priceOrLeaderChanged: true,
+			wantTime:             time.Date(2026, time.January, 1, 20, 0, 0, 0, time.UTC),
+		},
+		{
+			name:                 "change in the last 2 minutes extends",
+			endTime:              time.Date(2026, time.January, 1, 20, 0, 0, 0, time.UTC),
+			bidProcessedAt:       time.Date(2026, time.January, 1, 19, 59, 00, 0, time.UTC),
+			priceOrLeaderChanged: true,
+			wantTime:             time.Date(2026, time.January, 1, 20, 1, 0, 0, time.UTC),
+		},
+		{
+			name:                 "no change in the last 2 minutes doesn't extend",
+			endTime:              time.Date(2026, time.January, 1, 20, 1, 0, 0, time.UTC),
+			bidProcessedAt:       time.Date(2026, time.January, 1, 20, 00, 30, 0, time.UTC),
+			priceOrLeaderChanged: false,
+			wantTime:             time.Date(2026, time.January, 1, 20, 1, 0, 0, time.UTC),
+		},
+		{
+			name:                 "2 minutes count from the bid, not from the old end",
+			endTime:              time.Date(2026, time.January, 1, 20, 1, 0, 0, time.UTC),
+			bidProcessedAt:       time.Date(2026, time.January, 1, 20, 0, 50, 0, time.UTC),
+			priceOrLeaderChanged: true,
+			wantTime:             time.Date(2026, time.January, 1, 20, 2, 50, 0, time.UTC),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gotEndTime := EndTimeAfterBid(tt.endTime, tt.bidProcessedAt, tt.priceOrLeaderChanged)
+			if !gotEndTime.Equal(tt.wantTime) {
+				t.Errorf("got end time is %v want %v", gotEndTime, tt.wantTime)
 			}
 		})
 	}
