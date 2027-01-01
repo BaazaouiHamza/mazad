@@ -157,7 +157,7 @@ Product defaults: 2-minute window, 2-minute extension. eBay has no soft close (h
 - **Sold:** at least one bid, and the reserve was met or there was none.
 - **Unsold:** no bids, or the reserve was not met. No winner, and no bidder is obliged to buy (as on eBay). The seller may relist, or make a second-chance offer (4.7).
 
-**FR-10: Bids after the end (v1).** A bid that Mazad processes after the auction's current end time MUST be rejected ("auction not running", FR-5), even if the client sent it earlier. Closes OD-3.
+**FR-10: Bids after the end (v1).** A bid that Mazad processes at or after the auction's current end time MUST be rejected ("auction not running", FR-5), even if the client sent it earlier. Closes OD-3.
 
 The winner is fixed at the end time, whenever the close itself runs (INV-5). How quickly the close happens only affects the announcement: see NFR in 6.1.
 
